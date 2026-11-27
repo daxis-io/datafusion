@@ -257,7 +257,7 @@ checksum = "7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50"
 [[package]]
 name = "arrow"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-arith",
  "arrow-array",
@@ -279,7 +279,7 @@ dependencies = [
 [[package]]
 name = "arrow-arith"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -292,7 +292,7 @@ dependencies = [
 [[package]]
 name = "arrow-array"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "ahash",
  "arrow-buffer",
@@ -310,7 +310,7 @@ dependencies = [
 [[package]]
 name = "arrow-buffer"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "bytes",
  "half",
@@ -321,7 +321,7 @@ dependencies = [
 [[package]]
 name = "arrow-cast"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -342,7 +342,7 @@ dependencies = [
 [[package]]
 name = "arrow-csv"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-cast",
@@ -356,7 +356,7 @@ dependencies = [
 [[package]]
 name = "arrow-data"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-buffer",
  "arrow-schema",
@@ -368,7 +368,7 @@ dependencies = [
 [[package]]
 name = "arrow-flight"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-arith",
  "arrow-array",
@@ -395,7 +395,7 @@ dependencies = [
 [[package]]
 name = "arrow-ipc"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -410,7 +410,7 @@ dependencies = [
 [[package]]
 name = "arrow-json"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -434,7 +434,7 @@ dependencies = [
 [[package]]
 name = "arrow-ord"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -446,7 +446,7 @@ dependencies = [
 [[package]]
 name = "arrow-row"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -458,7 +458,7 @@ dependencies = [
 [[package]]
 name = "arrow-schema"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "bitflags",
  "serde",
@@ -469,7 +469,7 @@ dependencies = [
 [[package]]
 name = "arrow-select"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "ahash",
  "arrow-array",
@@ -482,7 +482,7 @@ dependencies = [
 [[package]]
 name = "arrow-string"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -4322,7 +4322,7 @@ dependencies = [
 [[package]]
 name = "object_store"
 version = "0.13.2"
-source = "git+https://github.com/daxis-io/arrow-rs-object-store?rev=73f659ffe91e0798527fc8eadcd36caedcbd6f84#73f659ffe91e0798527fc8eadcd36caedcbd6f84"
+source = "git+https://github.com/daxis-io/arrow-rs-object-store?rev=a1b35447805da23b1bc842c6d2ff99058f0a15c4#a1b35447805da23b1bc842c6d2ff99058f0a15c4"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -4447,7 +4447,7 @@ dependencies = [
 [[package]]
 name = "parquet"
 version = "58.3.0"
-source = "git+https://github.com/daxis-io/arrow-rs?rev=7fda638045973b2aee44eee78fd5146e2e3575ca#7fda638045973b2aee44eee78fd5146e2e3575ca"
+source = "git+https://github.com/daxis-io/arrow-rs?rev=5a5cb0fddaaf495c59cae41584a8fa94d693786a#5a5cb0fddaaf495c59cae41584a8fa94d693786a"
 dependencies = [
  "ahash",
  "arrow-array",
@@ -4895,9 +4895,9 @@ checksum = "5a651516ddc9168ebd67b24afd085a718be02f8858fe406591b013d101ce2f40"
 
 [[package]]
 name = "quick-xml"
-version = "0.39.4"
+version = "0.41.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdcc8dd4e2f670d309a5f0e83fe36dfdc05af317008fea29144da1a2ac858e5e"
+checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
 dependencies = [
  "memchr",
  "serde",
