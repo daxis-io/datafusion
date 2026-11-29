@@ -26,7 +26,7 @@ use arrow::record_batch::RecordBatch;
 use datafusion_common::{DataFusionError, Result, config::SpillCompression};
 use datafusion_execution::SendableRecordBatchStream;
 use datafusion_execution::runtime_env::RuntimeEnv;
-use datafusion_execution::spill_file::SpillFile;
+use datafusion_execution::spill_file::{AsyncSpillFileFactory, SpillFile};
 use std::borrow::Borrow;
 use std::sync::Arc;
 
@@ -39,6 +39,7 @@ use std::sync::Arc;
 #[derive(Debug, Clone)]
 pub struct SpillManager {
     env: Arc<RuntimeEnv>,
+    async_file_factory: Option<Arc<AsyncSpillFileFactory>>,
     pub(crate) metrics: SpillMetrics,
     schema: SchemaRef,
     /// Number of batches to buffer in memory during disk reads
@@ -51,6 +52,7 @@ impl SpillManager {
     pub fn new(env: Arc<RuntimeEnv>, metrics: SpillMetrics, schema: SchemaRef) -> Self {
         Self {
             env,
+            async_file_factory: None,
             metrics,
             schema,
             batch_read_buffer_capacity: 2,
@@ -80,6 +82,22 @@ impl SpillManager {
         &self.env
     }
 
+    pub(crate) fn with_async_file_factory(
+        mut self,
+        factory: Option<Arc<AsyncSpillFileFactory>>,
+    ) -> Self {
+        self.async_file_factory = factory;
+        self
+    }
+
+    pub(crate) fn has_async_file_factory(&self) -> bool {
+        self.async_file_factory.is_some()
+    }
+
+    pub(crate) fn can_spill(&self) -> bool {
+        self.has_async_file_factory() || self.env.disk_manager.tmp_files_enabled()
+    }
+
     /// Creates a temporary file for in-progress operations, returning an error
     /// message if file creation fails. The file can be used to append batches
     /// incrementally and then finish the file when done.
@@ -87,7 +105,10 @@ impl SpillManager {
         &self,
         request_msg: &str,
     ) -> Result<InProgressSpillFile> {
-        let temp_file = self.env.disk_manager.create_tmp_file(request_msg)?;
+        let temp_file = match &self.async_file_factory {
+            Some(factory) => factory.0.create_temp_file(request_msg)?,
+            None => self.env.disk_manager.create_tmp_file(request_msg)?,
+        };
         Ok(InProgressSpillFile::new(Arc::new(self.clone()), temp_file))
     }
 
@@ -154,7 +175,11 @@ impl SpillManager {
 
         while let Some(batch) = stream.next().await {
             let batch = batch?;
-            let gc_sliced_size = in_progress_file.append_batch(&batch)?;
+            let gc_sliced_size = if self.has_async_file_factory() {
+                in_progress_file.append_batch_async(&batch).await?
+            } else {
+                in_progress_file.append_batch(&batch)?
+            };
 
             max_record_batch_size = max_record_batch_size.max(gc_sliced_size);
         }

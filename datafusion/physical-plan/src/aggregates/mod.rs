@@ -6823,8 +6823,17 @@ mod tests {
         Ok(())
     }
 
+    #[rstest::rstest]
+    #[case::native_disk(false)]
+    #[case::async_file(true)]
     #[tokio::test]
-    async fn test_order_is_retained_when_spilling() -> Result<()> {
+    async fn test_order_is_retained_when_spilling(
+        #[case] async_file: bool,
+    ) -> Result<()> {
+        use crate::spill::in_progress_spill_file::tests::DelayedSpillFactory;
+        use datafusion_execution::disk_manager::{DiskManagerBuilder, DiskManagerMode};
+        use datafusion_execution::spill_file::AsyncSpillFileFactory;
+
         let schema = Arc::new(Schema::new(vec![
             Field::new("a", DataType::Int64, false),
             Field::new("b", DataType::Int64, false),
@@ -6888,9 +6897,36 @@ mod tests {
             Arc::clone(&schema),
         )?);
 
-        let task_ctx = new_spill_ctx(1, 600);
+        let factory = async_file.then(|| Arc::new(DelayedSpillFactory::default()));
+        let task_ctx = if let Some(factory) = &factory {
+            let runtime = RuntimeEnvBuilder::new()
+                .with_memory_pool(Arc::new(FairSpillPool::new(600)))
+                .with_disk_manager_builder(
+                    DiskManagerBuilder::default().with_mode(DiskManagerMode::Disabled),
+                )
+                .build_arc()?;
+            Arc::new(
+                TaskContext::default()
+                    .with_session_config(
+                        SessionConfig::new()
+                            .with_batch_size(1)
+                            .with_extension(Arc::new(AsyncSpillFileFactory(
+                                factory.clone(),
+                            ))),
+                    )
+                    .with_runtime(runtime),
+            )
+        } else {
+            new_spill_ctx(1, 600)
+        };
         let result = collect(aggr.execute(0, Arc::clone(&task_ctx))?).await?;
         assert_spill_count_metric(true, aggr);
+        if let Some(factory) = &factory {
+            assert!(!task_ctx.runtime_env().disk_manager.tmp_files_enabled());
+            assert!(factory.files_created("HashAggSpill") > 1);
+            factory.assert_released();
+            assert_eq!(task_ctx.memory_pool().reserved(), 0);
+        }
 
         allow_duplicates! {
             assert_snapshot!(batches_to_string(&result), @r"

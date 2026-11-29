@@ -18,6 +18,8 @@
 use bytes::Bytes;
 use datafusion_common::Result;
 use futures::Stream;
+use futures::future::BoxFuture;
+use std::fmt;
 use std::path::Path;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -38,6 +40,14 @@ pub trait SpillFile: Send + Sync {
 
     /// Opens a writer for appending data to this file.
     fn open_writer(&self) -> Result<Box<dyn SpillWriter>>;
+
+    /// Opens a writer at a point where the caller can await host I/O.
+    ///
+    /// The default uses the synchronous writer. Backends that open a handle
+    /// asynchronously can override this method.
+    fn open_writer_async(&self) -> BoxFuture<'_, Result<Box<dyn SpillWriter>>> {
+        Box::pin(async move { self.open_writer() })
+    }
 }
 
 /// Writer for spill file backends.
@@ -49,4 +59,18 @@ pub trait SpillWriter: std::io::Write + Send {
 /// Factory for creating spill files.
 pub trait TempFileFactory: Send + Sync {
     fn create_temp_file(&self, description: &str) -> Result<Arc<dyn SpillFile>>;
+}
+
+/// Session extension for path-free spill in grouped hash aggregation and external sort.
+///
+/// The factory creates a logical file synchronously. The operator awaits
+/// `SpillFile::open_writer_async` before writing to the file. Other operators
+/// continue to use the disk manager.
+pub struct AsyncSpillFileFactory(pub Arc<dyn TempFileFactory>);
+
+impl fmt::Debug for AsyncSpillFileFactory {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AsyncSpillFileFactory")
+            .finish_non_exhaustive()
+    }
 }

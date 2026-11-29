@@ -69,6 +69,7 @@ use datafusion_common::{
 use datafusion_execution::TaskContext;
 use datafusion_execution::memory_pool::{MemoryConsumer, MemoryReservation};
 use datafusion_execution::runtime_env::RuntimeEnv;
+use datafusion_execution::spill_file::AsyncSpillFileFactory;
 use datafusion_physical_expr::LexOrdering;
 use datafusion_physical_expr::PhysicalExpr;
 use datafusion_physical_expr::expressions::{DynamicFilterPhysicalExpr, lit};
@@ -251,8 +252,6 @@ struct ExternalSorter {
     // ========================================================================
     /// Runtime metrics
     metrics: ExternalSorterMetrics,
-    /// A handle to the runtime to get spill files
-    runtime: Arc<RuntimeEnv>,
     /// Reservation for in_mem_batches
     reservation: MemoryReservation,
     spill_manager: SpillManager,
@@ -308,7 +307,6 @@ impl ExternalSorter {
             reservation,
             spill_manager,
             merge_reservation,
-            runtime,
             batch_size,
             sort_spill_reservation_bytes,
             sort_in_place_threshold_bytes,
@@ -477,6 +475,13 @@ impl ExternalSorter {
         // allocation. At the end of this function, memory will be
         // reserved again for the next spill.
         self.merge_reservation.free();
+
+        if self.spill_manager.has_async_file_factory() {
+            // Keep the input charged while the host opens the spill writer.
+            let mut file = self.spill_manager.create_in_progress_file("Sorting")?;
+            file.prepare_writer_async().await?;
+            self.in_progress_spill_file = Some((file, 0));
+        }
 
         let mut sorted_stream = self.in_mem_sort_stream(
             false,
@@ -782,7 +787,7 @@ impl ExternalSorter {
     /// left for the in memory sort/merge.
     fn reserve_memory_for_merge(&mut self) -> Result<()> {
         // Reserve headroom for next merge sort
-        if self.runtime.disk_manager.tmp_files_enabled() {
+        if self.spill_manager.can_spill() {
             let size = self.sort_spill_reservation_bytes;
             if self.merge_reservation.size() != size {
                 self.merge_reservation
@@ -1436,6 +1441,11 @@ impl ExecutionPlan for SortExec {
                     &self.metrics_set,
                     context.runtime_env(),
                 )?;
+                sorter.spill_manager = sorter.spill_manager.with_async_file_factory(
+                    context
+                        .session_config()
+                        .get_extension::<AsyncSpillFileFactory>(),
+                );
                 Ok(Box::pin(RecordBatchStreamAdapter::new(
                     self.schema(),
                     futures::stream::once(async move {
@@ -2007,17 +2017,33 @@ mod tests {
         Ok(())
     }
 
+    #[rstest::rstest]
+    #[case::native_disk(false)]
+    #[case::async_file(true)]
     #[tokio::test]
-    async fn test_sort_spill() -> Result<()> {
+    async fn test_sort_spill(#[case] async_file: bool) -> Result<()> {
+        use crate::spill::in_progress_spill_file::tests::DelayedSpillFactory;
+        use datafusion_execution::disk_manager::{DiskManagerBuilder, DiskManagerMode};
+
         // trigger spill w/ 100 batches
-        let session_config = SessionConfig::new();
+        let mut session_config = SessionConfig::new();
         let sort_spill_reservation_bytes = session_config
             .options()
             .execution
             .sort_spill_reservation_bytes;
-        let runtime = RuntimeEnvBuilder::new()
-            .with_memory_limit(sort_spill_reservation_bytes + 12288, 1.0)
-            .build_arc()?;
+        let mut runtime = RuntimeEnvBuilder::new()
+            .with_memory_limit(sort_spill_reservation_bytes + 12288, 1.0);
+        let factory = async_file.then(|| Arc::new(DelayedSpillFactory::default()));
+        if let Some(factory) = &factory {
+            session_config = session_config
+                .with_extension(Arc::new(AsyncSpillFileFactory(factory.clone())));
+            runtime = runtime.with_disk_manager_builder(
+                DiskManagerBuilder::default()
+                    .with_mode(DiskManagerMode::Disabled)
+                    .with_max_spill_merge_fan_in(2),
+            );
+        }
+        let runtime = runtime.build_arc()?;
         let task_ctx = Arc::new(
             TaskContext::default()
                 .with_session_config(session_config)
@@ -2060,9 +2086,18 @@ mod tests {
         // Processing 40000 bytes of data using 12288 bytes of memory requires 3 spills
         // unless we do something really clever. It will spill roughly 9000+ rows and 36000
         // bytes. We leave a little wiggle room for the actual numbers.
-        assert!((3..=10).contains(&spill_count));
-        assert!((9000..=10000).contains(&spilled_rows));
-        assert!((38000..=44000).contains(&spilled_bytes));
+        if let Some(factory) = &factory {
+            assert!(!task_ctx.runtime_env().disk_manager.tmp_files_enabled());
+            assert!(factory.files_created("Sorting") > 2);
+            assert!(
+                factory.files_created("MultiLevelMergeBuilder intermediate spill") > 0
+            );
+            factory.assert_released();
+        } else {
+            assert!((3..=10).contains(&spill_count));
+            assert!((9000..=10000).contains(&spilled_rows));
+            assert!((38000..=44000).contains(&spilled_bytes));
+        }
 
         let columns = result[0].columns();
 
